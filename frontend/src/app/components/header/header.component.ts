@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
 import { Categorie, SousCategorie } from '../../models/parasoins.models';
 import { CatalogueService } from '../../services/catalogue.service';
 import { AuthService } from '../../services/auth.service';
@@ -9,16 +10,16 @@ import { PanierService } from '../../services/panier.service';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   template: `
     <div class="top-bar" style="background: #1e272e; color: #b2bec3; font-size: 12px; padding: 10px 0; text-align: center; font-weight: 500;">
       <div class="container">
-        ✨ <span style="color: white;">Livraison gratuite</span> dès 100 DT | Paiement à la livraison 🚚
+        ✨ <span style="color: white;">Livraison gratuite</span> dès 100 DT | Paiement à la livraison ou par carte 🚚
       </div>
     </div>
 
     <header style="padding: 18px 0; background: white; border-bottom: 1px solid #edf2f7;">
-      <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 20px;">
+      <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
         <a routerLink="/" class="logo-container" style="text-decoration: none; display: flex; align-items: center; gap: 14px;">
           <div style="background: linear-gradient(135deg, #27ae60, #2ecc71); width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 15px rgba(39, 174, 96, 0.2);">
             <span style="color: white; font-size: 22px;">🌿</span>
@@ -32,6 +33,15 @@ import { PanierService } from '../../services/panier.service';
             </span>
           </div>
         </a>
+
+        <form (ngSubmit)="rechercher()" style="flex: 1; max-width: 440px; min-width: 220px; display: flex; align-items: center; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+          <input type="text" [(ngModel)]="searchTerm" name="searchTerm"
+                 placeholder="Rechercher un produit, une marque (ex: Vichy)..."
+                 style="flex: 1; border: none; background: transparent; padding: 11px 14px; font-size: 13px; outline: none;">
+          <button type="submit" style="background: #27ae60; color: white; border: none; padding: 11px 16px; cursor: pointer; font-weight: 700; font-size: 13px;">
+            🔍
+          </button>
+        </form>
 
         <div style="display: flex; gap: 18px; align-items: center;">
           <ng-container *ngIf="auth.isLoggedIn; else guestLinks">
@@ -122,9 +132,11 @@ import { PanierService } from '../../services/panier.service';
 })
 export class HeaderComponent implements OnInit {
   categories: Categorie[] = [];
+  searchTerm = '';
 
   constructor(
     private catalogueService: CatalogueService,
+    private router: Router,
     public auth: AuthService,
     public panier: PanierService
   ) {}
@@ -134,6 +146,11 @@ export class HeaderComponent implements OnInit {
       next: data => (this.categories = data),
       error: () => (this.categories = [])
     });
+  }
+
+  rechercher(): void {
+    const q = this.searchTerm.trim();
+    this.router.navigate(['/'], { queryParams: q ? { search: q } : {} });
   }
 
   getGroupes(cat: Categorie): string[] {
