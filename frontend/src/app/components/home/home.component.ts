@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Produit } from '../../models/parasoins.models';
 import { CatalogueService } from '../../services/catalogue.service';
 import { PanierService } from '../../services/panier.service';
@@ -16,19 +16,29 @@ import { HeaderComponent } from '../header/header.component';
     <main class="container" style="padding: 50px 20px;">
       <div style="text-align: center; margin-bottom: 45px;">
         <span style="color: #27ae60; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">
-          Sélection Experte Parapharmacie
+          {{ searchQuery ? 'Résultats de recherche' : 'Sélection Experte Parapharmacie' }}
         </span>
         <h2 style="font-family: 'Montserrat', sans-serif; font-size: 32px; color: #1e272e; margin: 10px 0;">
-          ✨ Nos Produits & Nouveautés ✨
+          {{ searchQuery ? '🔍 « ' + searchQuery + ' » (' + produits.length + ')' : '✨ Nos Produits & Nouveautés ✨' }}
         </h2>
         <div style="width: 60px; height: 3px; background: #27ae60; margin: 0 auto;"></div>
+
+        <button *ngIf="searchQuery" (click)="effacerRecherche()"
+                style="margin-top: 16px; background: #f1f5f9; color: #1e272e; border: none; padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 13px;">
+          ✕ Afficher tous les produits
+        </button>
       </div>
 
       <div *ngIf="notification" style="background: #dcfce7; color: #166534; padding: 12px 20px; border-radius: 12px; margin-bottom: 25px; text-align: center; font-weight: 600;">
         ✅ {{ notification }}
       </div>
 
-      <div class="product-grid">
+      <div *ngIf="produits.length === 0" style="text-align: center; padding: 50px 20px; background: white; border-radius: 20px; color: #64748b;">
+        <p style="font-size: 18px; margin-bottom: 10px;">Aucun produit trouvé pour « {{ searchQuery }} ».</p>
+        <p style="font-size: 14px;">Essayez avec une autre marque ou un mot-clé (ex: Bioderma, Vichy, Zinc, Beurer).</p>
+      </div>
+
+      <div class="product-grid" *ngIf="produits.length > 0">
         <div class="product-card" *ngFor="let p of produits">
           <a [routerLink]="['/produit', p.id]" style="text-decoration: none; color: inherit; display: block;">
             <div style="height: 200px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;">
@@ -59,14 +69,28 @@ import { HeaderComponent } from '../header/header.component';
 export class HomeComponent implements OnInit {
   produits: Produit[] = [];
   notification = '';
+  searchQuery = '';
 
   constructor(
     private catalogueService: CatalogueService,
-    private panierService: PanierService
+    private panierService: PanierService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.catalogueService.getProduits().subscribe(data => (this.produits = data));
+    this.route.queryParams.subscribe(params => {
+      this.searchQuery = params['search'] || '';
+      if (this.searchQuery) {
+        this.catalogueService.getProduits({ search: this.searchQuery }).subscribe(data => (this.produits = data));
+      } else {
+        this.catalogueService.getProduits().subscribe(data => (this.produits = data));
+      }
+    });
+  }
+
+  effacerRecherche(): void {
+    this.router.navigate(['/']);
   }
 
   ajouter(p: Produit): void {

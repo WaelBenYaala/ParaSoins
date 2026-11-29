@@ -24,7 +24,11 @@ public class ProduitController {
     @GetMapping("/produits")
     public List<Produit> getAllProduits(@RequestParam(required = false) Long categorieId,
                                         @RequestParam(required = false) Long sousCategorieId,
-                                        @RequestParam(required = false) Long marqueId) {
+                                        @RequestParam(required = false) Long marqueId,
+                                        @RequestParam(required = false) String search) {
+        if (search != null && !search.isBlank()) {
+            return produitService.searchProduits(search);
+        }
         if (categorieId != null) {
             return produitService.getProduitsByCategorie(categorieId);
         }

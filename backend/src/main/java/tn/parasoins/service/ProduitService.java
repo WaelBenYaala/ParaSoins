@@ -35,6 +35,10 @@ public class ProduitService {
         return produitRepository.findAllByOrderByIdDesc();
     }
 
+    public List<Produit> searchProduits(String keyword) {
+        return produitRepository.searchProduits(keyword.trim());
+    }
+
     public Produit getProduitById(Long id) {
         return produitRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Produit introuvable: #" + id));
