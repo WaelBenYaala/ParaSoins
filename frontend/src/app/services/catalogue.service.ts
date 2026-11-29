@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Categorie, Marque, Produit, SousCategorie } from '../models/parasoins.models';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogueService {
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
-  // Catégories & Marques (Story #2)
   getCategories(): Observable<Categorie[]> {
     return this.http.get<Categorie[]>(`${this.apiUrl}/categories`);
   }
@@ -42,12 +42,13 @@ export class CatalogueService {
     return this.http.delete(`${this.apiUrl}/admin/categories/${id}`);
   }
 
-  // Produits & Stock (Story #8)
-  getProduits(params?: { categorieId?: number; sousCategorieId?: number; marqueId?: number }): Observable<Produit[]> {
-    let query = '';
-    if (params?.categorieId) query = `?categorieId=${params.categorieId}`;
-    else if (params?.sousCategorieId) query = `?sousCategorieId=${params.sousCategorieId}`;
-    else if (params?.marqueId) query = `?marqueId=${params.marqueId}`;
+  getProduits(params?: { categorieId?: number; sousCategorieId?: number; marqueId?: number; search?: string }): Observable<Produit[]> {
+    const queryParams: string[] = [];
+    if (params?.categorieId) queryParams.push(`categorieId=${params.categorieId}`);
+    if (params?.sousCategorieId) queryParams.push(`sousCategorieId=${params.sousCategorieId}`);
+    if (params?.marqueId) queryParams.push(`marqueId=${params.marqueId}`);
+    if (params?.search) queryParams.push(`search=${encodeURIComponent(params.search)}`);
+    const query = queryParams.length ? `?${queryParams.join('&')}` : '';
     return this.http.get<Produit[]>(`${this.apiUrl}/produits${query}`);
   }
 
