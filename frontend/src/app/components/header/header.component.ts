@@ -54,6 +54,9 @@ import { PanierService } from '../../services/panier.service';
             <a routerLink="/mes-commandes" style="text-decoration: none; color: #64748b; font-weight: 600; font-size: 13px;">
               📦 Mes Commandes
             </a>
+            <a routerLink="/favoris" style="text-decoration: none; color: #64748b; font-weight: 600; font-size: 13px;">
+  ❤️ Favoris
+</a>
           </ng-container>
           <ng-template #guestLinks>
             <a routerLink="/connexion" style="text-decoration: none; color: #1e272e; font-weight: 600; font-size: 14px;">Connexion</a>

@@ -11,6 +11,7 @@ import { CommandeComponent } from './components/commande/commande.component';
 import { ConfirmationComponent } from './components/commande/confirmation.component';
 import { MesCommandesComponent } from './components/commande/mes-commandes.component';
 import { CommandeDetailsComponent } from './components/commande/commande-details.component';
+import { FavorisComponent } from './components/favoris/favoris.component';
 import { AdminLoginComponent } from './components/admin/admin-login.component';
 import { AdminDashboardComponent } from './components/admin/admin-dashboard.component';
 import { authGuard, adminGuard } from './guards/auth.guard';
@@ -28,6 +29,7 @@ export const routes: Routes = [
   { path: 'confirmation/:id', component: ConfirmationComponent },
   { path: 'mes-commandes', component: MesCommandesComponent, canActivate: [authGuard] },
   { path: 'commande-details/:id', component: CommandeDetailsComponent, canActivate: [authGuard] },
+  { path: 'favoris', component: FavorisComponent, canActivate: [authGuard] },
   { path: 'admin/login', component: AdminLoginComponent },
   { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [adminGuard] },
   { path: '**', redirectTo: '' }

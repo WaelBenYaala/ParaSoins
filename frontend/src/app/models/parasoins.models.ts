@@ -65,3 +65,11 @@ export interface Commande {
   dateCommande: string;
   lignes: LigneCommande[];
 }
+
+export interface Avis {
+  id: number;
+  auteur: string;
+  note: number;
+  commentaire: string;
+  dateAvis: string;
+}
