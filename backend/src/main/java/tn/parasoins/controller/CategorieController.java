@@ -1,5 +1,7 @@
 package tn.parasoins.controller;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.parasoins.entity.Categorie;
@@ -65,7 +67,12 @@ public class CategorieController {
 
     @DeleteMapping("/admin/categories/{id}")
     public ResponseEntity<?> deleteCategorie(@PathVariable Long id) {
-        categorieService.deleteCategorie(id);
-        return ResponseEntity.ok(Map.of("message", "Catégorie supprimée avec succès."));
+        try {
+            categorieService.deleteCategorie(id);
+            return ResponseEntity.ok(Map.of("message", "Catégorie supprimée avec succès."));
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Impossible de supprimer cette catégorie car elle est encore utilisée."));
+        }
     }
 }

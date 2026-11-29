@@ -1,5 +1,7 @@
 package tn.parasoins.controller;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.parasoins.dto.ProduitRequest;
@@ -61,7 +63,12 @@ public class ProduitController {
 
     @DeleteMapping("/admin/produits/{id}")
     public ResponseEntity<?> deleteProduit(@PathVariable Long id) {
-        produitService.deleteProduit(id);
-        return ResponseEntity.ok(Map.of("message", "Produit supprimé avec succès."));
+        try {
+            produitService.deleteProduit(id);
+            return ResponseEntity.ok(Map.of("message", "Produit supprimé avec succès."));
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Impossible de supprimer ce produit car il est présent dans une ou plusieurs commandes."));
+        }
     }
 }

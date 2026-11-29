@@ -1,6 +1,8 @@
 package tn.parasoins.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import tn.parasoins.dto.CommandeRequest;
 import tn.parasoins.entity.Commande;
@@ -19,6 +21,14 @@ public class CommandeController {
         this.commandeService = commandeService;
     }
 
+    private boolean isOwnerOrAdmin(Authentication auth, Long targetUserId) {
+        if (auth == null) return false;
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) return true;
+        return auth.getDetails() instanceof Long userId && userId.equals(targetUserId);
+    }
+
     @PostMapping("/commandes")
     public ResponseEntity<?> passerCommande(@RequestBody CommandeRequest request) {
         try {
@@ -30,14 +40,21 @@ public class CommandeController {
     }
 
     @GetMapping("/commandes/client/{clientId}")
-    public List<Commande> getCommandesClient(@PathVariable Long clientId) {
-        return commandeService.getCommandesByClient(clientId);
+    public ResponseEntity<?> getCommandesClient(@PathVariable Long clientId, Authentication authentication) {
+        if (!isOwnerOrAdmin(authentication, clientId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "Accès refusé."));
+        }
+        return ResponseEntity.ok(commandeService.getCommandesByClient(clientId));
     }
 
     @GetMapping("/commandes/{id}")
-    public ResponseEntity<?> getCommandeById(@PathVariable Long id) {
+    public ResponseEntity<?> getCommandeById(@PathVariable Long id, Authentication authentication) {
         try {
-            return ResponseEntity.ok(commandeService.getCommandeById(id));
+            Commande commande = commandeService.getCommandeById(id);
+            if (commande.getClient() != null && !isOwnerOrAdmin(authentication, commande.getClient().getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "Accès refusé."));
+            }
+            return ResponseEntity.ok(commande);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }

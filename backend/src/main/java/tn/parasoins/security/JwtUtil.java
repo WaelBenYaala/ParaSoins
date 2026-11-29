@@ -51,6 +51,16 @@ public class JwtUtil {
                 .get("role", String.class);
     }
 
+    public Long getUserIdFromToken(String token) {
+        Object id = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .get("userId");
+        return id instanceof Number n ? n.longValue() : null;
+    }
+
     public boolean validateToken(String token) {
         try {
             Jwts.parserBuilder().setSigningKey(getSigningKey()).build().parseClaimsJws(token);
