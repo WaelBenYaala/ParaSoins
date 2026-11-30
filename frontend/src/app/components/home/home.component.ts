@@ -13,8 +13,8 @@ import { HeaderComponent } from '../header/header.component';
   template: `
     <app-header></app-header>
 
-    <main class="container" style="padding: 50px 20px;">
-      <div style="text-align: center; margin-bottom: 45px;">
+    <main class="container" style="padding: 40px 20px 55px;">
+      <div style="text-align: center; margin-bottom: 40px;">
         <span style="color: #27ae60; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">
           {{ searchQuery ? 'Résultats de recherche' : 'Sélection Experte Parapharmacie' }}
         </span>
@@ -22,6 +22,12 @@ import { HeaderComponent } from '../header/header.component';
           {{ searchQuery ? '🔍 « ' + searchQuery + ' » (' + produits.length + ')' : '✨ Nos Produits & Nouveautés ✨' }}
         </h2>
         <div style="width: 60px; height: 3px; background: #27ae60; margin: 0 auto;"></div>
+
+        <div *ngIf="!searchQuery" class="shipping-banner">
+          <span>🚚 <strong>Livraison gratuite</strong> dès 100.000 DT <span class="muted">(sinon 7.000 DT)</span></span>
+          <span class="sep">•</span>
+          <span>💳 Paiement à la livraison ou par carte</span>
+        </div>
 
         <button *ngIf="searchQuery" (click)="effacerRecherche()"
                 style="margin-top: 16px; background: #f1f5f9; color: #1e272e; border: none; padding: 8px 18px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 13px;">
@@ -64,7 +70,46 @@ import { HeaderComponent } from '../header/header.component';
         </div>
       </div>
     </main>
-  `
+  `,
+  styles: [`
+    .shipping-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 999px;
+      color: #166534;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .shipping-banner .muted {
+      color: #4b5563;
+      font-weight: 400;
+    }
+
+    .shipping-banner .sep {
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .shipping-banner {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 12px;
+      }
+
+      .shipping-banner .sep {
+        display: none;
+      }
+    }
+  `]
 })
 export class HomeComponent implements OnInit {
   produits: Produit[] = [];
