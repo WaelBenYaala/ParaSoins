@@ -12,66 +12,62 @@ import { PanierService } from '../../services/panier.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   template: `
-    <div class="top-bar" style="background: #1e272e; color: #b2bec3; font-size: 12px; padding: 10px 0; text-align: center; font-weight: 500;">
-      <div class="container">
-        ✨ <span style="color: white;">Livraison gratuite</span> dès 100 DT | Paiement à la livraison ou par carte 🚚
-      </div>
-    </div>
-
-    <header style="padding: 18px 0; background: white; border-bottom: 1px solid #edf2f7;">
-      <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-        <a routerLink="/" class="logo-container" style="text-decoration: none; display: flex; align-items: center; gap: 14px;">
-          <div style="background: linear-gradient(135deg, #27ae60, #2ecc71); width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 15px rgba(39, 174, 96, 0.2);">
-            <span style="color: white; font-size: 22px;">🌿</span>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a routerLink="/" class="logo-container">
+          <div class="logo-badge">
+            <span>🌿</span>
           </div>
-          <div style="display: flex; flex-direction: column;">
-            <h1 style="margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 800; color: #1e272e; font-size: 24px; letter-spacing: -1px; line-height: 1;">
-              Para<span style="color: #27ae60;">Soins</span>
-            </h1>
-            <span style="font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; font-weight: 700; margin-top: 2px;">
-              Expertise Bien-être
-            </span>
+          <div class="logo-text">
+            <h1>Para<span>Soins</span></h1>
+            <span class="logo-tagline">Expertise Bien-être</span>
           </div>
         </a>
 
-        <form (ngSubmit)="rechercher()" style="flex: 1; max-width: 440px; min-width: 220px; display: flex; align-items: center; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <form (ngSubmit)="rechercher()" class="header-search">
           <input type="text" [(ngModel)]="searchTerm" name="searchTerm"
-                 placeholder="Rechercher un produit, une marque (ex: Vichy)..."
-                 style="flex: 1; border: none; background: transparent; padding: 11px 14px; font-size: 13px; outline: none;">
-          <button type="submit" style="background: #27ae60; color: white; border: none; padding: 11px 16px; cursor: pointer; font-weight: 700; font-size: 13px;">
-            🔍
-          </button>
+                 placeholder="Rechercher un produit, une marque (ex: Vichy)...">
+          <button type="submit" aria-label="Rechercher">🔍</button>
         </form>
 
-        <div style="display: flex; gap: 18px; align-items: center;">
+        <div class="header-actions">
           <ng-container *ngIf="auth.isLoggedIn; else guestLinks">
-            <a *ngIf="auth.isAdmin" routerLink="/admin/dashboard" style="text-decoration: none; color: #27ae60; font-weight: 700; font-size: 13px; background: #eafaf1; padding: 8px 14px; border-radius: 8px;">
+            <a *ngIf="auth.isAdmin" routerLink="/admin/dashboard" class="admin-link">
               ⚙️ Back-office Admin
             </a>
-            <a routerLink="/mon-compte" style="text-decoration: none; color: #1e272e; font-weight: 600; font-size: 14px;">
-              👤 {{ auth.currentUser?.nom }}
+            <a routerLink="/mes-commandes" class="action-link">
+              📦 <span class="action-label">Mes Commandes</span>
             </a>
-            <a routerLink="/mes-commandes" style="text-decoration: none; color: #64748b; font-weight: 600; font-size: 13px;">
-              📦 Mes Commandes
+            <a routerLink="/favoris" class="action-link">
+              ❤️ <span class="action-label">Favoris</span>
             </a>
-            <a routerLink="/favoris" style="text-decoration: none; color: #64748b; font-weight: 600; font-size: 13px;">
-  ❤️ Favoris
-</a>
           </ng-container>
           <ng-template #guestLinks>
-            <a routerLink="/connexion" style="text-decoration: none; color: #1e272e; font-weight: 600; font-size: 14px;">Connexion</a>
-            <a routerLink="/inscription" style="text-decoration: none; color: #27ae60; font-weight: 600; font-size: 14px;">Inscription</a>
+            <a routerLink="/connexion" class="guest-link">Connexion</a>
+            <a routerLink="/inscription" class="guest-link guest-signup">Inscription</a>
           </ng-template>
 
-          <a routerLink="/panier" style="text-decoration: none; background: #1e272e; padding: 10px 18px; border-radius: 10px; color: white; font-weight: 600; font-size: 13px;">
+          <a routerLink="/panier" class="cart-btn">
             🛒 Panier ({{ panier.nombreArticles }})
+          </a>
+
+          <a *ngIf="auth.isLoggedIn"
+             routerLink="/mon-compte"
+             class="profile-icon-btn"
+             [attr.title]="'Mon profil (' + (auth.currentUser?.nom || '') + ')'"
+             aria-label="Mon profil">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
           </a>
         </div>
       </div>
     </header>
 
-    <nav class="main-nav" style="position: sticky; top: 0; z-index: 999; background: white; border-bottom: 1px solid #edf2f7; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
-      <div class="container" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 5px;">
+    <nav class="main-nav">
+      <div class="container nav-inner">
         <a routerLink="/" class="nav-item">🏠 ACCUEIL</a>
         <div class="dropdown" *ngFor="let cat of categories">
           <a [routerLink]="['/categorie', cat.id]" class="nav-item">{{ cat.nom | uppercase }} ▾</a>
@@ -92,8 +88,195 @@ import { PanierService } from '../../services/panier.service';
     </nav>
   `,
   styles: [`
+    .site-header {
+      padding: 16px 0;
+      background: white;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: nowrap;
+    }
+
+    .logo-container {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #27ae60, #2ecc71);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 15px rgba(39, 174, 96, 0.2);
+      color: white;
+      font-size: 22px;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-text h1 {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      color: #1e272e;
+      font-size: 24px;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .logo-text h1 span {
+      color: #27ae60;
+    }
+
+    .logo-tagline {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .header-search {
+      flex: 1 1 300px;
+      max-width: 440px;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .header-search input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 11px 14px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .header-search button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .admin-link {
+      text-decoration: none;
+      color: #27ae60;
+      font-weight: 700;
+      font-size: 13px;
+      background: #eafaf1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .action-link {
+      text-decoration: none;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .action-link:hover {
+      color: #1e272e;
+    }
+
+    .guest-link {
+      text-decoration: none;
+      color: #1e272e;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .guest-signup {
+      color: #27ae60;
+    }
+
+    .cart-btn {
+      text-decoration: none;
+      background: #1e272e;
+      padding: 10px 16px;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .profile-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: 1.5px solid #e2e8f0;
+      color: #1e272e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .profile-icon-btn:hover {
+      background: #eafaf1;
+      border-color: #27ae60;
+      color: #27ae60;
+      transform: translateY(-1px);
+    }
+
+    .main-nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: white;
+      border-bottom: 1px solid #edf2f7;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
     .nav-item {
-      padding: 16px 18px;
+      padding: 14px 16px;
       text-decoration: none;
       color: #1e272e;
       font-weight: 600;
@@ -101,8 +284,11 @@ import { PanierService } from '../../services/panier.service';
       transition: 0.3s;
       display: inline-block;
     }
+
     .nav-item:hover { color: #27ae60; }
+
     .dropdown { position: relative; }
+
     .dropdown-content {
       display: none;
       position: absolute;
@@ -110,15 +296,22 @@ import { PanierService } from '../../services/panier.service';
       left: 50%;
       transform: translateX(-50%);
       background: white;
-      min-width: 580px;
+      width: min(520px, 90vw);
       box-shadow: 0 15px 35px rgba(0,0,0,0.1);
       border-radius: 0 0 15px 15px;
-      padding: 25px;
+      padding: 22px;
       border-top: 4px solid #27ae60;
       z-index: 1000;
     }
+
     .dropdown:hover .dropdown-content { display: block; }
-    .dropdown-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+    .dropdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
     .column h4 {
       color: #27ae60;
       font-size: 13px;
@@ -127,10 +320,52 @@ import { PanierService } from '../../services/panier.service';
       padding-bottom: 6px;
       text-transform: uppercase;
     }
+
     .column ul { list-style: none; padding: 0; margin: 0; }
     .column ul li { margin-bottom: 8px; }
     .column ul li a { text-decoration: none; color: #718096; font-size: 13px; }
     .column ul li a:hover { color: #27ae60; }
+
+    /* Smaller / split-screen windows: keep Logo left & Actions/Profile right, search moves below */
+    @media (max-width: 992px) {
+      .header-inner {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .logo-container {
+        order: 1;
+      }
+
+      .header-actions {
+        order: 2;
+        margin-left: auto;
+        gap: 10px;
+      }
+
+      .header-search {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+
+      .dropdown-content {
+        left: 0;
+        transform: none;
+        width: min(360px, 88vw);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .action-label {
+        display: none;
+      }
+
+      .cart-btn {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+    }
   `]
 })
 export class HeaderComponent implements OnInit {
