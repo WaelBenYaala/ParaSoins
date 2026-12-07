@@ -2,7 +2,9 @@
 
 **Projet d'Intégration 2026 — Spring Boot 3, Angular 20, PostgreSQL 18 & Google Gemini API**
 
-- **Équipe :** Malik Hnaien (`malek-hnaien` — Développeur Full-Stack) • Wael Ben Yaala (`WaelBenYaala` — Développeur / Scrum Master)
+- **Équipe :** Malik Hnaien (`malek-hnaien` — Développeur Full-Stack) • Wael Ben Yaala (WaelBenYaala — Développeur)
+•Chiffa Laabidi (Scrum Master)
+
 - **Encadrante / Product Owner :** Mme Chifa Labidi
 - **Dépôt GitHub :** [WaelBenYaala/ParaSoins](https://github.com/WaelBenYaala/ParaSoins)
 - **Suivi Scrum (GitHub Projects) :** [Backlog & Sprints ParaSoins](https://github.com/users/WaelBenYaala/projects/2/views/3)
